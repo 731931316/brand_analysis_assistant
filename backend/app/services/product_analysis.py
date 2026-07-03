@@ -6,6 +6,10 @@ from app.core.errors import AppError, ErrorCode
 from app.db.models import Product
 from app.repositories.products import ProductRepository
 from app.schemas.product import (
+    CandidateCondition,
+    CandidateProduct,
+    CandidateProductQuery,
+    CandidateProductsResponse,
     DirectionSummary,
     GroupedSummary,
     PriceStatistics,
@@ -16,6 +20,7 @@ from app.schemas.product import (
     SampleProduct,
 )
 from app.services.direction_rules import DirectionDefinition, load_direction_definitions
+from app.services.fabric_rules import FabricRecommendationService
 
 
 class ProductAnalysisService:
@@ -41,7 +46,7 @@ class ProductAnalysisService:
         elif not analysis_eligible:
             insufficient_data_reason = "当前查询范围内商品少于 3 条，无法形成稳定趋势"
 
-        return ProductSummaryResponse(
+        response = ProductSummaryResponse(
             query_scope=QueryScope(**query.model_dump()),
             product_count=product_count,
             analysis_eligible=analysis_eligible,
@@ -54,6 +59,40 @@ class ProductAnalysisService:
             top_directions=self._top_directions(products) if analysis_eligible else [],
             grouped_summaries=self._grouped_summaries(products),
             sample_products=self._sample_products(products),
+        )
+        if response.analysis_eligible:
+            response.fabric_recommendations = FabricRecommendationService().recommend(response)
+        return response
+
+    def search_candidates(self, query: CandidateProductQuery) -> CandidateProductsResponse:
+        brand = self.repository.get_brand_by_name(query.brand_name)
+        if brand is None:
+            raise AppError(
+                code=ErrorCode.BRAND_NOT_FOUND,
+                message="未找到匹配的品牌",
+                status_code=404,
+                details={"brand_name": query.brand_name},
+            )
+
+        products = self.repository.list_products_for_candidates(query)
+        matched = [
+            candidate
+            for candidate in (
+                self._candidate_product(product, query.candidate_condition) for product in products
+            )
+            if candidate is not None
+        ]
+        matched.sort(key=lambda item: len(item.match_reasons), reverse=True)
+        return CandidateProductsResponse(
+            query_scope=QueryScope(
+                brand_name=query.brand_name,
+                category_codes=query.category_codes,
+                season_codes=query.season_codes,
+                start_date=query.start_date,
+                end_date=query.end_date,
+            ),
+            total_matches=len(matched),
+            products=matched[: query.limit],
         )
 
     def _price_statistics(self, products: list[Product]) -> PriceStatistics:
@@ -188,3 +227,47 @@ class ProductAnalysisService:
         return [
             RankedItem(name=name, product_count=count) for name, count in counter.most_common(10)
         ]
+
+    def _candidate_product(
+        self,
+        product: Product,
+        condition: CandidateCondition,
+    ) -> CandidateProduct | None:
+        tag_codes = {tag.tag_code for tag in product.tags}
+        point_codes = {point.point_code for point in product.selling_points}
+
+        if not set(condition.required_tags).issubset(tag_codes):
+            return None
+        if not set(condition.required_selling_points).issubset(point_codes):
+            return None
+        if set(condition.exclude_tags).intersection(tag_codes):
+            return None
+        if set(condition.exclude_selling_points).intersection(point_codes):
+            return None
+
+        preferred_tag_hits = sorted(set(condition.preferred_tags).intersection(tag_codes))
+        preferred_point_hits = sorted(
+            set(condition.preferred_selling_points).intersection(point_codes)
+        )
+        has_preferred = not condition.preferred_tags and not condition.preferred_selling_points
+        has_preferred = has_preferred or bool(preferred_tag_hits or preferred_point_hits)
+        if not has_preferred:
+            return None
+
+        match_reasons = [f"匹配标签 {code}" for code in preferred_tag_hits]
+        match_reasons.extend(f"匹配卖点 {code}" for code in preferred_point_hits)
+        if condition.required_tags or condition.required_selling_points:
+            match_reasons.append("满足必选筛选条件")
+
+        return CandidateProduct(
+            id=product.id,
+            product_name=product.product_name,
+            category_code=product.category_code,
+            season_code=product.season_code,
+            price_amount=product.price_amount,
+            color=product.color,
+            materials=[material.material_name for material in product.materials],
+            tags=[tag.tag_name for tag in product.tags],
+            selling_points=[point.point_name for point in product.selling_points],
+            match_reasons=match_reasons,
+        )

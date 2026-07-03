@@ -1,1 +1,10 @@
-"""Tool package placeholder for later work packages."""
+from app.tools.base import BaseTool
+from app.tools.product_tools import CandidateProductsTool, ProductSummaryTool
+from app.tools.registry import ToolRegistry
+
+__all__ = [
+    "BaseTool",
+    "CandidateProductsTool",
+    "ProductSummaryTool",
+    "ToolRegistry",
+]

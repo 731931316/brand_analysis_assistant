@@ -71,6 +71,15 @@ class SampleProduct(BaseModel):
     dataset_version: str
 
 
+class FabricRecommendation(BaseModel):
+    rule_id: str
+    fabric_direction: str
+    applicable_categories: list[str]
+    recommended_material_or_process: str
+    evidence_conditions: list[str]
+    risks_and_validation: list[str]
+
+
 class ProductSummaryResponse(BaseModel):
     query_scope: QueryScope
     product_count: int
@@ -84,3 +93,37 @@ class ProductSummaryResponse(BaseModel):
     top_directions: list[DirectionSummary]
     grouped_summaries: list[GroupedSummary]
     sample_products: list[SampleProduct]
+    fabric_recommendations: list[FabricRecommendation] = Field(default_factory=list)
+
+
+class CandidateCondition(BaseModel):
+    required_tags: list[str] = Field(default_factory=list)
+    preferred_tags: list[str] = Field(default_factory=list)
+    exclude_tags: list[str] = Field(default_factory=list)
+    required_selling_points: list[str] = Field(default_factory=list)
+    preferred_selling_points: list[str] = Field(default_factory=list)
+    exclude_selling_points: list[str] = Field(default_factory=list)
+
+
+class CandidateProductQuery(ProductSummaryQuery):
+    candidate_condition: CandidateCondition
+    limit: int = Field(default=10, ge=1, le=50)
+
+
+class CandidateProduct(BaseModel):
+    id: int
+    product_name: str
+    category_code: str
+    season_code: str | None = None
+    price_amount: Decimal | None = None
+    color: str | None = None
+    materials: list[str]
+    tags: list[str]
+    selling_points: list[str]
+    match_reasons: list[str]
+
+
+class CandidateProductsResponse(BaseModel):
+    query_scope: QueryScope
+    total_matches: int
+    products: list[CandidateProduct]

@@ -1,0 +1,50 @@
+rules:
+  - rule_id: knitwear_commuter_pilling_resistant
+    when:
+      categories: [knitwear]
+      required_directions: [commuter, comfort]
+      min_direction_score: 3
+    recommendation:
+      fabric_direction: 轻量抗起球羊毛混纺针织
+      applicable_categories: [knitwear]
+      recommended_material_or_process: 精纺羊毛 / 腈纶混纺 + 抗起球整理
+      evidence_conditions:
+        - 针织品类命中通勤或舒适方向
+        - 查询集合存在轻暖、柔软或易打理表达
+      risks_and_validation:
+        - 起球等级
+        - 手感稳定性
+        - 成本与毛感平衡
+  - rule_id: outdoor_lightweight_quickdry
+    when:
+      categories: [outerwear, dress]
+      required_directions: [outdoor_function]
+      min_direction_score: 3
+    recommendation:
+      fabric_direction: 轻量快干防泼水机能面料
+      applicable_categories: [outerwear, dress]
+      recommended_material_or_process: 锦纶 / 涤纶高密织物 + 防泼水整理
+      evidence_conditions:
+        - 查询集合命中户外机能方向
+        - 卖点包含防泼水、快干、防晒或轻量表达
+      risks_and_validation:
+        - 防泼水耐洗性
+        - 透气性
+        - 垂感和噪音控制
+  - rule_id: premium_soft_drape_blend
+    when:
+      categories: [dress, outerwear, knitwear]
+      required_directions: [premium]
+      min_direction_score: 3
+    recommendation:
+      fabric_direction: 高级垂感丝棉或羊毛混纺
+      applicable_categories: [dress, outerwear, knitwear]
+      recommended_material_or_process: 桑蚕丝 / 粘胶 / 羊毛混纺 + 柔软整理
+      evidence_conditions:
+        - 查询集合命中高级质感方向
+        - 高频卖点包含垂感、丝滑或羊毛质感
+      risks_and_validation:
+        - 缩率
+        - 悬垂稳定性
+        - 洗护成本
+

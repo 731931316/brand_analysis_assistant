@@ -1460,3 +1460,61 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
 - 验证结果：已实现 `GET /api/v1/products/summary`；覆盖成功、品牌不存在、空摘要、季节与日期冲突校验；Router 不直接创建数据库 Session。
 - Git 状态：随 WP-03 统一提交。
+
+### WP-04：规则与 Tool 闭环
+
+#### TASK-TOOL-000
+
+- 状态：已完成。
+- 修改文件：`backend/app/tools/`、`backend/app/schemas/tool.py`、`backend/tests/unit/test_tool_registry.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，25 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，31 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 Tool Base、ToolRegistry、ToolDefinition、ToolResult；未知 Tool 和重复注册均返回明确错误。
+- Git 状态：随 WP-04 统一提交。
+
+#### TASK-RULE-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/rules/fabric_recommendation_rules.yaml`、`backend/app/services/fabric_rules.py`、`backend/tests/unit/test_fabric_rules.py`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，25 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，31 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已实现面料建议规则加载和匹配；规则只匹配 code，不匹配中文展示名；无匹配时返回空候选。
+- Git 状态：随 WP-04 统一提交。
+
+#### TASK-RULE-002
+
+- 状态：已完成。
+- 修改文件：`backend/app/rules/candidate_condition_rules.yaml`、`backend/app/services/candidate_rules.py`、`backend/tests/unit/test_candidate_rules.py`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，25 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，31 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已实现 `intent_code` 到 `candidate_condition` 的规则映射；未知意图返回 `VALIDATION_ERROR`；候选条件不由 LLM 自由生成。
+- Git 状态：随 WP-04 统一提交。
+
+#### TASK-TOOL-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/tools/product_tools.py`、`backend/app/services/product_analysis.py`、`backend/tests/unit/test_product_tools.py`、`docs/api.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，25 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，31 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已实现 `query_brand_product_summary` Tool；Tool 调用 Service，不调用本系统 HTTP API，不生成自由文本结论。
+- Git 状态：随 WP-04 统一提交。
+
+#### TASK-TOOL-002
+
+- 状态：已完成。
+- 修改文件：`backend/app/tools/product_tools.py`、`backend/app/services/product_analysis.py`、`backend/app/repositories/products.py`、`backend/tests/unit/test_product_tools.py`、`docs/api.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，25 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，31 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已实现 `search_candidate_products` Tool；支持 preferred、required、exclude 条件，返回候选商品和 `match_reasons`。
+- Git 状态：随 WP-04 统一提交。

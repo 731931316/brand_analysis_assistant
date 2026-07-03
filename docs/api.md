@@ -113,3 +113,71 @@ GET /api/v1/products/summary?brand_name=Brand%20A&category_code=knitwear&categor
 - `top_directions=[]`；
 - 只展示商品事实，不输出稳定趋势。
 
+## Tool Contract
+
+当前 WP-04 已实现两个只读 Tool。Tool 不调用本系统 HTTP API，不生成自由文本结论，只返回结构化数据。
+
+### query_brand_product_summary
+
+输入：
+
+```json
+{
+  "brand_name": "Brand A",
+  "category_codes": ["knitwear"],
+  "season_codes": ["2025FW"],
+  "start_date": null,
+  "end_date": null
+}
+```
+
+输出为商品摘要结构，包含：
+
+- `product_count`
+- `analysis_eligible`
+- `price_statistics`
+- `top_materials`
+- `top_tags`
+- `top_selling_points`
+- `top_directions`
+- `fabric_recommendations`
+- `grouped_summaries`
+- `sample_products`
+
+### search_candidate_products
+
+输入：
+
+```json
+{
+  "brand_name": "Brand A",
+  "category_codes": ["knitwear"],
+  "season_codes": ["2025FW"],
+  "intent_code": "anti_pilling_upgrade",
+  "limit": 10
+}
+```
+
+`candidate_condition` 不由 LLM 或调用方直接生成，必须来自：
+
+```text
+backend/app/rules/candidate_condition_rules.yaml
+```
+
+输出：
+
+```json
+{
+  "query_scope": {},
+  "total_matches": 3,
+  "products": [
+    {
+      "product_name": "Brand A 轻暖羊毛混纺针织开衫",
+      "materials": ["羊毛", "腈纶"],
+      "tags": ["通勤", "保暖"],
+      "selling_points": ["软糯手感", "轻暖"],
+      "match_reasons": ["匹配标签 commuter", "匹配卖点 light_warm"]
+    }
+  ]
+}
+```

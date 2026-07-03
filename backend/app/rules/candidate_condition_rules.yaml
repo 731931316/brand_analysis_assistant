@@ -1,0 +1,29 @@
+rules:
+  - intent_code: anti_pilling_upgrade
+    display_name: 抗起球升级
+    aliases: [抗起球, 抗起球升级, 起球改善]
+    candidate_condition:
+      preferred_tags: [commuter, basic, warm, soft]
+      preferred_selling_points: [soft_touch, light_warm, easy_care]
+      exclude_selling_points: [anti_pilling]
+    recommendation_focus:
+      - 优先选择适合通勤、基础和轻暖表达，但尚未强调抗起球的商品
+  - intent_code: quickdry_upgrade
+    display_name: 快干升级
+    aliases: [快干, 速干, 快干升级]
+    candidate_condition:
+      preferred_tags: [outdoor, utility, breathable]
+      preferred_selling_points: [breathable, sun_protection, lightweight]
+      exclude_selling_points: [quick_dry]
+    recommendation_focus:
+      - 优先选择已有户外或透气表达，但尚未强调快干的商品
+  - intent_code: premium_soft_upgrade
+    display_name: 高级柔软升级
+    aliases: [高级感, 柔软升级, 软糯升级]
+    candidate_condition:
+      preferred_tags: [premium, soft]
+      preferred_selling_points: [drape, silk_touch, wool_texture]
+      exclude_selling_points: [cashmere_touch]
+    recommendation_focus:
+      - 优先选择已有高级感或垂感表达，但仍可强化柔软触感的商品
+

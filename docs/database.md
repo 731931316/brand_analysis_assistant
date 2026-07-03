@@ -173,6 +173,24 @@ backend/app/rules/direction_definitions.yaml
 
 方向评分依赖标签 code、卖点 code 和当前查询集合的价格中位数。
 
+面料建议规则使用：
+
+```text
+backend/app/rules/fabric_recommendation_rules.yaml
+```
+
+候选商品筛选条件规则使用：
+
+```text
+backend/app/rules/candidate_condition_rules.yaml
+```
+
+候选条件语义：
+
+- `required_*`：全部命中；
+- `exclude_*`：任意命中即排除；
+- `preferred_*`：至少命中一个，并影响排序。
+
 ## 验证命令
 
 ```bash
