@@ -27,3 +27,11 @@ Tool 对 Agent 暴露受控数据能力，只返回结构化事实。Tool 不调
 ## ADR-007：一个 Git commit 对应一个 Work Package
 
 一个 Work Package 对应一个 Git commit；Task 是验收与状态粒度，不要求单独提交。每个 Task 完成后仍需记录状态、验证命令和验证结果。
+
+## ADR-008：Playwright 不进入本次 MVP 交付范围
+
+当前 MVP 使用后端集成测试、前端 Vitest 流式测试和手动演示脚本验证端到端闭环。Playwright 浏览器自动化测试作为后续加分项保留，不在本次最终交付中新增依赖或测试范围。
+
+## ADR-009：商品摘要 Router 的当前实现限制
+
+当前商品摘要 Router 通过 FastAPI 依赖注入获取数据库 Session，并实例化 `ProductRepository` 与 `ProductAnalysisService` 完成查询，没有直接写 SQL 或访问 ORM 查询。后续可抽取 `ProductQueryService` 进一步收紧 Router → Service 边界；本次最终交付不做业务代码重构。

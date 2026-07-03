@@ -40,3 +40,32 @@
 - Agent 只通过 ToolRegistry 调用受控 Tool；
 - Tool 只调用 Service，不调用内部 HTTP API；
 - LLM 只负责计划和表达，不负责计算事实、方向评分或面料规则。
+
+## 最终验证结果
+
+最终交付前已执行：
+
+- 后端：`.venv/bin/pytest`，56 passed，2 warnings；
+- 后端：`.venv/bin/ruff check .`，通过；
+- 后端：`.venv/bin/ruff format --check .`，通过；
+- 前端：`npm run test`，2 files / 5 tests passed；
+- 前端：`npm run lint`，通过；
+- 前端：`npm run build`，通过。
+
+本次未引入 Playwright。原因是后端集成测试已覆盖 Chat/SSE 事件顺序，前端测试已覆盖 SSE 解析、delta 追加、工具状态和错误状态，`docs/demo-script.md` 与 `tests/e2e/manual-verification.md` 已记录可复现的手动演示路径。Playwright 作为后续加分项保留。
+
+## AI 协助范围与人工确认内容
+
+AI 协助：
+
+- 项目骨架、后端基础设施、数据模型、Tool、Agent、前端页面和文档的初稿实现；
+- 测试用例、任务记录和交付文档整理；
+- 根据既定设计执行 Work Package，并逐包提交。
+
+人工确认：
+
+- MVP 范围与非目标；
+- 架构决策、数据口径和分层边界；
+- `search_candidate_products` 采用方案 C；
+- Playwright 不进入本次 MVP 交付范围；
+- 最终交付前的文档收口要求。

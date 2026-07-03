@@ -24,6 +24,14 @@ npm run dev
 http://localhost:5173
 ```
 
+可选接口检查：
+
+```http
+GET /api/v1/products/summary?brand_name=Brand%20A&category_code=knitwear&category_code=dress&category_code=outerwear&season_code=2025FW
+```
+
+预期：基于当前 demo seed 返回 `product_count=4`，并包含 `analysis_eligible`、`top_directions`、`fabric_recommendations` 等字段。数组内容以实际 seed 和规则匹配结果为准。
+
 ## 演示路径
 
 ### 1. 首轮品牌分析
