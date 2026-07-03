@@ -1654,3 +1654,41 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd frontend && npm run build`：已执行，通过。
 - 验证结果：已实现单页聊天体验，包含会话状态、聊天消息区、工具状态、错误状态和输入框；页面只展示后端事件和结果，不计算业务统计。
 - Git 状态：随 WP-07 统一提交。
+
+### WP-08：文档一致性与端到端验证
+
+#### TASK-DOC-001
+
+- 状态：已完成。
+- 修改文件：`docs/api.md`、`docs/database.md`、`docs/development.md`、`docs/testing.md`、`docs/ai-collaboration.md`。
+- 验证命令：
+  - `git diff -- docs`：已执行，确认核心 docs 与已实现 API、数据库、启动、测试和 AI 协作边界一致。
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+  - `cd frontend && npm run test`：已执行，2 files / 5 tests passed。
+  - `cd frontend && npm run lint`：已执行，通过。
+- 验证结果：已补齐核心 API、数据库、开发、测试和 AI 协作文档；未修改 `AGENTS.md`、`design.md`、`README.md`。
+- Git 状态：随 WP-08 统一提交。
+
+#### TASK-DOC-002
+
+- 状态：已完成。
+- 修改文件：`docs/deployment.md`、`docs/coding-style.md`、`docs/demo-script.md`。
+- 验证命令：
+  - `git diff -- docs`：已执行，确认轻量交付文档未承诺生产部署。
+  - `cd frontend && npm run build`：已执行，通过。
+- 验证结果：已补齐部署说明、编码风格和演示脚本；Docker、生产部署和 Playwright 均标记为后续扩展或待确认项。
+- Git 状态：随 WP-08 统一提交。
+
+#### TASK-E2E-001
+
+- 状态：已完成。
+- 修改文件：`tests/e2e/manual-verification.md`、`docs/demo-script.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd frontend && npm run test`：已执行，2 files / 5 tests passed。
+  - `cd frontend && npm run lint`：已执行，通过。
+  - `cd frontend && npm run build`：已执行，通过。
+- 验证结果：已记录手动 e2e 路径，覆盖创建会话、首轮分析、多轮追问、`tool_call/tool_result` 和数据依据；未引入 Playwright 依赖。
+- Git 状态：随 WP-08 统一提交。

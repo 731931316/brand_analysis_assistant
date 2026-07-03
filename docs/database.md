@@ -127,7 +127,7 @@ dataset_version + external_product_id
 | `tool_name` | string | 工具名 |
 | `tool_input_json` | JSON | 工具输入 |
 | `tool_result_summary_json` | JSON nullable | 工具结果摘要 |
-| `tool_status` | string | `running` / `success` / `failed` |
+| `tool_status` | string | `success` / `error` |
 | `duration_ms` | integer | 执行耗时 |
 | `error_message` | text nullable | 错误摘要 |
 | `created_at` | datetime | 创建时间 |
@@ -199,3 +199,20 @@ alembic upgrade head
 python -m app.scripts.seed_demo_data
 pytest tests/unit
 ```
+
+## 已实现数据闭环
+
+当前实现的可追溯链路：
+
+```text
+chat_sessions / chat_messages
+→ ChatService
+→ BrandAnalysisAgent
+→ ToolRegistry
+→ ProductAnalysisService
+→ ProductRepository
+→ products / product_materials / product_tags / product_selling_points
+→ tool_call_logs
+```
+
+Agent 不直接访问数据库；Tool 不调用内部 HTTP API。工具日志只保存输入、状态、耗时和摘要，不保存完整敏感提示词。

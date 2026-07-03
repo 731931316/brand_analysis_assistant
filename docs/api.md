@@ -20,6 +20,8 @@
 | 参数非法 | 422 | `VALIDATION_ERROR` |
 | 品牌不存在 | 404 | `BRAND_NOT_FOUND` |
 | 无商品记录 | 200 | 非错误，返回空摘要 |
+| Tool 失败 | SSE `error` | `TOOL_EXECUTION_FAILED` |
+| 会话不存在 | SSE `error` | `SESSION_NOT_FOUND` |
 
 ## 健康检查
 
@@ -206,6 +208,8 @@ POST /api/v1/chat/sessions
 }
 ```
 
+`session_id` 是字符串 UUID 风格 ID，由后端生成。
+
 ### 流式聊天
 
 ```http
@@ -232,6 +236,12 @@ content-type: text/event-stream
 meta → tool_call → tool_result → delta → final → done
 ```
 
+若请求过程中发生业务错误，事件顺序为：
+
+```text
+error → done
+```
+
 异常场景以 SSE `error` 事件返回，随后返回 `done`：
 
 ```text
@@ -250,3 +260,5 @@ data: {"code":"SESSION_NOT_FOUND","message":"会话不存在","request_id":"req_
 | `final` | 完整回答、动作类型和 Tool 数量 |
 | `error` | 统一错误结构 |
 | `done` | 流结束 |
+
+前端应通过 `fetch()` + `ReadableStream` 读取该接口，不使用原生 `EventSource`。
