@@ -1,0 +1,30 @@
+brands:
+  - code: brand_a
+    display_name: Brand A
+    aliases: [Brand A, BrandA, brand_a]
+  - code: brand_b
+    display_name: Brand B
+    aliases: [Brand B, BrandB, brand_b]
+  - code: brand_c
+    display_name: Brand C
+    aliases: [Brand C, BrandC, brand_c]
+
+categories:
+  - code: knitwear
+    display_name: 针织
+    aliases: [针织, 毛衫, 针织衫, knitwear]
+  - code: outerwear
+    display_name: 外套
+    aliases: [外套, 夹克, 大衣, 风衣, outerwear]
+  - code: dress
+    display_name: 连衣裙
+    aliases: [连衣裙, 裙装, dress]
+
+seasons:
+  - code: 2025FW
+    display_name: 2025 秋冬
+    aliases: [2025FW, 25FW, 2025秋冬, 2025 秋冬]
+  - code: 2025SS
+    display_name: 2025 春夏
+    aliases: [2025SS, 25SS, 2025春夏, 2025 春夏]
+

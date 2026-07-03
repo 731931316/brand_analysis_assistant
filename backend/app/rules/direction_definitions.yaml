@@ -1,0 +1,22 @@
+directions:
+  - direction_code: commuter
+    direction_name: 通勤
+    tag_codes: [commuter]
+    selling_point_codes: [office_ready, wrinkle_resistant, stable_shape]
+  - direction_code: comfort
+    direction_name: 舒适柔软
+    tag_codes: [soft, breathable]
+    selling_point_codes: [soft_touch, breathable, silk_touch, cashmere_touch]
+  - direction_code: warmth
+    direction_name: 轻暖保暖
+    tag_codes: [warm]
+    selling_point_codes: [light_warm, wool_texture]
+  - direction_code: outdoor_function
+    direction_name: 户外机能
+    tag_codes: [outdoor, utility, water_repellent, windproof, sun_protection]
+    selling_point_codes: [water_repellent, windproof, quick_dry, sun_protection]
+  - direction_code: premium
+    direction_name: 高级质感
+    tag_codes: [premium, drape]
+    selling_point_codes: [drape, silk_touch, cashmere_touch, wool_texture]
+

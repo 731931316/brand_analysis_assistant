@@ -1399,3 +1399,64 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
 - 验证结果：已创建 3 个虚构品牌、18 个合成商品、34 条材质、36 条标签、36 条卖点；seed 导入按 `dataset_version + external_product_id` 幂等更新。
 - Git 状态：随 WP-02 统一提交。
+
+### WP-03：查询与聚合闭环
+
+#### TASK-DOMAIN-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/domain/`、`backend/tests/unit/test_catalog.py`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，17 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，23 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现静态领域词典和精确 alias 标准化；`针织/毛衫 → knitwear`、`2025秋冬/25FW → 2025FW`、`BrandA → brand_a`；未知范围返回统一错误。
+- Git 状态：随 WP-03 统一提交。
+
+#### TASK-DATA-004
+
+- 状态：已完成。
+- 修改文件：`backend/app/repositories/`、`backend/app/schemas/product.py`、`backend/tests/unit/test_product_repository.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，17 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，23 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已实现商品范围查询；支持单品类、多品类、季节、日期范围；Repository 使用 SQLAlchemy 参数化查询和 IN 条件。
+- Git 状态：随 WP-03 统一提交。
+
+#### TASK-DOMAIN-002
+
+- 状态：已完成。
+- 修改文件：`backend/app/rules/direction_definitions.yaml`、`backend/app/services/direction_rules.py`、`backend/tests/unit/test_direction_rules.py`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，17 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，23 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已在主推方向评分前建立方向定义；方向通过 tag code 和 selling point code 映射，不由 LLM 自由定义。
+- Git 状态：随 WP-03 统一提交。
+
+#### TASK-DATA-005
+
+- 状态：已完成。
+- 修改文件：`backend/app/services/product_analysis.py`、`backend/app/schemas/product.py`、`backend/tests/unit/test_product_analysis.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，17 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，23 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+- 验证结果：已实现价格统计、材质、颜色、标签、卖点、分组聚合、样例商品和主推方向评分；商品数少于 3 时不输出稳定方向。
+- Git 状态：随 WP-03 统一提交。
+
+#### TASK-DATA-006
+
+- 状态：已完成。
+- 修改文件：`backend/app/api/v1/products.py`、`backend/app/api/router.py`、`backend/app/services/product_analysis.py`、`backend/tests/integration/test_product_summary_api.py`、`docs/api.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/integration`：已执行，6 passed，2 warnings。
+  - `cd backend && .venv/bin/pytest`：已执行，23 passed，2 warnings。
+  - `cd backend && .venv/bin/alembic upgrade head`：已执行，通过。
+  - `cd backend && .venv/bin/python -m app.scripts.seed_demo_data`：已执行，通过。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 `GET /api/v1/products/summary`；覆盖成功、品牌不存在、空摘要、季节与日期冲突校验；Router 不直接创建数据库 Session。
+- Git 状态：随 WP-03 统一提交。

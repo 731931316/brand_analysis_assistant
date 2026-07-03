@@ -157,6 +157,22 @@ python -m app.scripts.seed_demo_data
 
 导入脚本按 `dataset_version + external_product_id` 幂等更新商品，并替换当前 seed 商品的材质、标签和卖点子表记录。
 
+## 领域词典与方向规则
+
+MVP 不创建 `categories` 表。品牌、品类和季节标准化使用：
+
+```text
+backend/app/domain/catalog_taxonomy.yaml
+```
+
+主推方向定义使用：
+
+```text
+backend/app/rules/direction_definitions.yaml
+```
+
+方向评分依赖标签 code、卖点 code 和当前查询集合的价格中位数。
+
 ## 验证命令
 
 ```bash
@@ -165,4 +181,3 @@ alembic upgrade head
 python -m app.scripts.seed_demo_data
 pytest tests/unit
 ```
-
