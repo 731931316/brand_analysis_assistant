@@ -109,6 +109,12 @@ class CatalogNormalizer:
     def season_display_name(self, code: str) -> str:
         return self._seasons_by_code[code].display_name
 
+    def is_category_code(self, code: str) -> bool:
+        return code in self._categories_by_code
+
+    def is_season_code(self, code: str) -> bool:
+        return code in self._seasons_by_code
+
 
 @lru_cache
 def load_catalog_normalizer(path: Path = CATALOG_PATH) -> CatalogNormalizer:

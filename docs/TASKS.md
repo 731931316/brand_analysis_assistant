@@ -1518,3 +1518,41 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/ruff check .`：已执行，通过。
 - 验证结果：已实现 `search_candidate_products` Tool；支持 preferred、required、exclude 条件，返回候选商品和 `match_reasons`。
 - Git 状态：随 WP-04 统一提交。
+
+### WP-05：LLM、Memory 与 AgentPlan
+
+#### TASK-LLM-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/llm/`、`backend/app/schemas/agent.py`、`backend/app/schemas/memory.py`、`backend/tests/unit/test_fake_llm.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，37 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，43 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 LLM Adapter 抽象、FakeLLMAdapter 固定行为、OpenAI Compatible Adapter 接口骨架；Fake LLM 不需要 API Key，输出可复现的 AgentPlan 和流式 token。
+- Git 状态：随 WP-05 统一提交。
+
+#### TASK-MEM-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/memory/`、`backend/app/repositories/chat.py`、`backend/app/schemas/memory.py`、`backend/tests/unit/test_session_memory.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，37 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，43 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 SessionMemory、ChatRepository、范围保存、最近 8 条消息裁剪和确定性摘要更新；会话记忆按 session_id 隔离，不做跨会话记忆。
+- Git 状态：随 WP-05 统一提交。
+
+#### TASK-AGENT-000
+
+- 状态：已完成。
+- 修改文件：`backend/app/schemas/agent.py`、`backend/app/domain/catalog.py`、`backend/tests/unit/test_agent_plan.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，37 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，43 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已定义 AgentPlan、AgentScope 和 ToolCallRequest Contract；`AgentPlan.action` 限定为 `brand_analysis`、`candidate_product_search`、`clarify`；非法 Tool、非法 action、LLM 编造的 category/season code 均会被拒绝。
+- Git 状态：随 WP-05 统一提交。
