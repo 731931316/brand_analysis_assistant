@@ -1618,3 +1618,39 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
 - 验证结果：已实现 `POST /api/v1/chat/sessions/{session_id}/messages:stream`；SSE 事件包含 `meta`、`tool_call`、`tool_result`、`delta`、`final`、`error`、`done`；消息和工具日志会持久化。
 - Git 状态：随 WP-06 统一提交。
+
+### WP-07：React 前端闭环
+
+#### TASK-FE-001
+
+- 状态：已完成。
+- 修改文件：`frontend/package.json`、`frontend/package-lock.json`、`frontend/index.html`、`frontend/vite.config.ts`、`frontend/tsconfig*.json`、`frontend/eslint.config.js`、`frontend/src/`。
+- 验证命令：
+  - `cd frontend && npm install`：已执行，生成并同步 `package-lock.json`。
+  - `cd frontend && npm run test`：已执行，2 files / 5 tests passed。
+  - `cd frontend && npm run lint`：已执行，通过。
+  - `cd frontend && npm run build`：已执行，通过。
+- 验证结果：已创建 Vite + React + TypeScript 前端工程，配置 Vitest、Testing Library、ESLint；`node_modules/` 和 `dist/` 未进入 Git。
+- Git 状态：随 WP-07 统一提交。
+
+#### TASK-FE-002
+
+- 状态：已完成。
+- 修改文件：`frontend/src/services/`、`frontend/src/types/`、`frontend/src/test/`。
+- 验证命令：
+  - `cd frontend && npm run test`：已执行，2 files / 5 tests passed。
+  - `cd frontend && npm run lint`：已执行，通过。
+  - `cd frontend && npm run build`：已执行，通过。
+- 验证结果：已实现 `createSession`、`streamMessage`、SSE 事件解析器和 delta 追加状态更新；支持 `meta/tool_call/tool_result/delta/final/error/done`；前端不伪造 Tool 成功状态。
+- Git 状态：随 WP-07 统一提交。
+
+#### TASK-FE-003
+
+- 状态：已完成。
+- 修改文件：`frontend/src/components/`、`frontend/src/pages/`、`frontend/src/types/`、`frontend/src/styles/base.css`、`frontend/src/test/`。
+- 验证命令：
+  - `cd frontend && npm run test`：已执行，2 files / 5 tests passed。
+  - `cd frontend && npm run lint`：已执行，通过。
+  - `cd frontend && npm run build`：已执行，通过。
+- 验证结果：已实现单页聊天体验，包含会话状态、聊天消息区、工具状态、错误状态和输入框；页面只展示后端事件和结果，不计算业务统计。
+- Git 状态：随 WP-07 统一提交。
