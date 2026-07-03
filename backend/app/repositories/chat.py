@@ -3,7 +3,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models.chat import ChatMessage, ChatSession
+from app.db.models.chat import ChatMessage, ChatSession, ToolCallLog
 
 
 class ChatRepository:
@@ -68,3 +68,31 @@ class ChatRepository:
     def count_messages(self, session_id: str) -> int:
         statement = select(func.count(ChatMessage.id)).where(ChatMessage.session_id == session_id)
         return int(self.session.scalar(statement) or 0)
+
+    def append_tool_call_log(
+        self,
+        *,
+        log_id: str,
+        session_id: str,
+        request_id: str,
+        tool_name: str,
+        tool_input_json: dict[str, Any],
+        tool_result_summary_json: dict[str, Any] | None,
+        tool_status: str,
+        duration_ms: int,
+        error_message: str | None = None,
+    ) -> ToolCallLog:
+        log = ToolCallLog(
+            id=log_id,
+            session_id=session_id,
+            request_id=request_id,
+            tool_name=tool_name,
+            tool_input_json=tool_input_json,
+            tool_result_summary_json=tool_result_summary_json,
+            tool_status=tool_status,
+            duration_ms=duration_ms,
+            error_message=error_message,
+        )
+        self.session.add(log)
+        self.session.flush()
+        return log

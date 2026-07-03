@@ -181,3 +181,72 @@ backend/app/rules/candidate_condition_rules.yaml
   ]
 }
 ```
+
+## Chat API
+
+### 创建会话
+
+```http
+POST /api/v1/chat/sessions
+```
+
+请求体可为空，也可传入标题：
+
+```json
+{
+  "title": "Brand A 分析"
+}
+```
+
+响应：
+
+```json
+{
+  "session_id": "session_xxx"
+}
+```
+
+### 流式聊天
+
+```http
+POST /api/v1/chat/sessions/{session_id}/messages:stream
+```
+
+请求：
+
+```json
+{
+  "message": "分析 Brand A 在 2025FW 的针织品类"
+}
+```
+
+响应类型：
+
+```http
+content-type: text/event-stream
+```
+
+事件顺序：
+
+```text
+meta → tool_call → tool_result → delta → final → done
+```
+
+异常场景以 SSE `error` 事件返回，随后返回 `done`：
+
+```text
+event: error
+data: {"code":"SESSION_NOT_FOUND","message":"会话不存在","request_id":"req_xxx","details":{}}
+```
+
+事件类型：
+
+| event | 说明 |
+|---|---|
+| `meta` | 返回 `session_id`、`request_id` |
+| `tool_call` | 返回 Tool 调用 ID、Tool 名称和输入摘要 |
+| `tool_result` | 返回 Tool 调用状态 |
+| `delta` | 流式文本片段 |
+| `final` | 完整回答、动作类型和 Tool 数量 |
+| `error` | 统一错误结构 |
+| `done` | 流结束 |

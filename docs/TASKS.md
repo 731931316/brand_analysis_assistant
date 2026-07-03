@@ -1556,3 +1556,65 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
 - 验证结果：已定义 AgentPlan、AgentScope 和 ToolCallRequest Contract；`AgentPlan.action` 限定为 `brand_analysis`、`candidate_product_search`、`clarify`；非法 Tool、非法 action、LLM 编造的 category/season code 均会被拒绝。
 - Git 状态：随 WP-05 统一提交。
+
+### WP-06：Agent、ChatService 与流式 API
+
+#### TASK-AGENT-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/agents/range_normalizer.py`、`backend/app/agents/__init__.py`、`backend/tests/unit/test_range_normalizer.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，47 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现品牌、品类、季节范围标准化；品牌精确匹配，品类最多 5 个，季节最多 4 个，冲突时间筛选返回 `VALIDATION_ERROR`。
+- Git 状态：随 WP-06 统一提交。
+
+#### TASK-AGENT-002
+
+- 状态：已完成。
+- 修改文件：`backend/app/agents/brand_analysis.py`、`backend/app/schemas/agent.py`、`backend/tests/unit/test_brand_analysis_agent.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，47 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现单 Agent 的 AgentPlan 验证、ToolRegistry 调用、首轮摘要 Tool、追问候选商品 Tool 和低置信度追问；Agent 不直接查询数据库。
+- Git 状态：随 WP-06 统一提交。
+
+#### TASK-SVC-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/services/chat.py`、`backend/app/repositories/chat.py`、`backend/app/schemas/chat.py`、`backend/tests/unit/test_chat_service.py`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/unit`：已执行，47 passed。
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 ChatService 保存消息、调用 Agent、持久化 Tool 日志、更新最新范围并输出 SSE 事件；会话不存在以 SSE `error` 事件返回。
+- Git 状态：随 WP-06 统一提交。
+
+#### TASK-API-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/api/v1/chat.py`、`backend/app/api/router.py`、`backend/app/schemas/chat.py`、`backend/tests/integration/test_chat_api.py`、`docs/api.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/integration`：已执行，9 passed，2 warnings。
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 `POST /api/v1/chat/sessions`；请求体可为空，返回字符串 UUID 会话 ID；MVP 不做登录和权限。
+- Git 状态：随 WP-06 统一提交。
+
+#### TASK-API-002
+
+- 状态：已完成。
+- 修改文件：`backend/app/api/v1/chat.py`、`backend/app/services/chat.py`、`backend/app/agents/brand_analysis.py`、`backend/tests/integration/test_chat_api.py`、`docs/api.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/pytest tests/integration`：已执行，9 passed，2 warnings。
+  - `cd backend && .venv/bin/pytest`：已执行，56 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 `POST /api/v1/chat/sessions/{session_id}/messages:stream`；SSE 事件包含 `meta`、`tool_call`、`tool_result`、`delta`、`final`、`error`、`done`；消息和工具日志会持久化。
+- Git 状态：随 WP-06 统一提交。

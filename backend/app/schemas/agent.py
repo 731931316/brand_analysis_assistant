@@ -67,3 +67,19 @@ class AgentPlan(BaseModel):
         if self.action == "clarify" and self.tool_calls:
             raise ValueError("clarify 不应包含 Tool 调用")
         return self
+
+
+class AgentToolResult(BaseModel):
+    tool_call_id: str
+    tool_name: AllowedToolName
+    payload: dict[str, Any]
+    status: str
+    data: dict[str, Any] | None = None
+    error_message: str | None = None
+    duration_ms: int = 0
+
+
+class AgentRunResult(BaseModel):
+    plan: AgentPlan
+    tool_results: list[AgentToolResult] = Field(default_factory=list)
+    answer_text: str
