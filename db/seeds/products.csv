@@ -1,0 +1,20 @@
+external_product_id,brand_name,product_name,category_code,sub_category_code,season_code,launch_date,price_amount,currency,color,source_url,data_captured_at,dataset_version
+A-KN-FW-001,Brand A,Brand A 轻暖羊毛混纺针织开衫,knitwear,cardigan,2025FW,2025-08-15,899.00,CNY,灰色,,2026-07-03T00:00:00+08:00,demo_v1
+A-KN-FW-002,Brand A,Brand A 通勤基础圆领针织衫,knitwear,pullover,2025FW,2025-08-20,699.00,CNY,米白,,2026-07-03T00:00:00+08:00,demo_v1
+A-KN-SS-001,Brand A,Brand A 透气棉混纺短袖针织,knitwear,short_sleeve,2025SS,2025-03-12,499.00,CNY,蓝色,,2026-07-03T00:00:00+08:00,demo_v1
+A-OU-FW-001,Brand A,Brand A 防风通勤短外套,outerwear,jacket,2025FW,2025-09-01,1299.00,CNY,黑色,,2026-07-03T00:00:00+08:00,demo_v1
+A-DR-SS-001,Brand A,Brand A 垂感通勤连衣裙,dress,shirt_dress,2025SS,2025-04-01,799.00,CNY,藏青,,2026-07-03T00:00:00+08:00,demo_v1
+A-DR-FW-001,Brand A,Brand A 暖感针织连衣裙,dress,knit_dress,2025FW,2025-09-12,999.00,CNY,棕色,,2026-07-03T00:00:00+08:00,demo_v1
+B-KN-FW-001,Brand B,Brand B 山系罗纹针织套头衫,knitwear,pullover,2025FW,2025-08-18,759.00,CNY,橄榄绿,,2026-07-03T00:00:00+08:00,demo_v1
+B-KN-SS-001,Brand B,Brand B 凉感棉麻针织 POLO,knitwear,polo,2025SS,2025-03-22,529.00,CNY,浅灰,,2026-07-03T00:00:00+08:00,demo_v1
+B-OU-FW-001,Brand B,Brand B 轻量防泼水夹克,outerwear,jacket,2025FW,2025-09-05,1199.00,CNY,军绿,,2026-07-03T00:00:00+08:00,demo_v1
+B-OU-SS-001,Brand B,Brand B 透气防晒衬衫外套,outerwear,shirt_jacket,2025SS,2025-04-10,699.00,CNY,卡其,,2026-07-03T00:00:00+08:00,demo_v1
+B-DR-SS-001,Brand B,Brand B 机能抽绳连衣裙,dress,utility_dress,2025SS,2025-04-16,829.00,CNY,深灰,,2026-07-03T00:00:00+08:00,demo_v1
+B-DR-FW-001,Brand B,Brand B 保暖户外感针织裙,dress,knit_dress,2025FW,2025-09-18,929.00,CNY,墨绿,,2026-07-03T00:00:00+08:00,demo_v1
+C-KN-FW-001,Brand C,Brand C 软糯羊绒混纺开衫,knitwear,cardigan,2025FW,2025-08-25,1599.00,CNY,奶油白,,2026-07-03T00:00:00+08:00,demo_v1
+C-KN-SS-001,Brand C,Brand C 细针丝棉针织上衣,knitwear,pullover,2025SS,2025-03-18,899.00,CNY,粉色,,2026-07-03T00:00:00+08:00,demo_v1
+C-OU-FW-001,Brand C,Brand C 柔软羊毛短大衣,outerwear,coat,2025FW,2025-09-08,2299.00,CNY,驼色,,2026-07-03T00:00:00+08:00,demo_v1
+C-OU-SS-001,Brand C,Brand C 轻薄垂感风衣,outerwear,trench,2025SS,2025-04-08,1699.00,CNY,米色,,2026-07-03T00:00:00+08:00,demo_v1
+C-DR-SS-001,Brand C,Brand C 真丝混纺衬衫裙,dress,shirt_dress,2025SS,2025-04-20,1399.00,CNY,象牙白,,2026-07-03T00:00:00+08:00,demo_v1
+C-DR-FW-001,Brand C,Brand C 羊毛混纺针织裙,dress,knit_dress,2025FW,2025-09-22,1499.00,CNY,酒红,,2026-07-03T00:00:00+08:00,demo_v1
+

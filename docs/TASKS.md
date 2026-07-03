@@ -1361,3 +1361,41 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && /Users/mahongli/.local/bin/python3.12 -m compileall app tests`：已执行，通过。
 - 验证结果：已建立 SQLAlchemy `Base`、engine、`SessionLocal`、Session 依赖和 Alembic 基础；SQLite 父目录由数据库连接创建逻辑自动创建。
 - Git 状态：随 WP-01 统一提交。
+
+### WP-02：数据底座与演示数据
+
+#### TASK-DATA-001
+
+- 状态：已完成。
+- 修改文件：`backend/app/db/models/`、`backend/alembic/versions/`、`backend/tests/`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/alembic upgrade head`：已执行，通过。
+  - `cd backend && .venv/bin/pytest`：已执行，12 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现品牌、商品、材质、标签、卖点 ORM Model；业务表主键使用 integer autoincrement；商品包含 `data_captured_at` 和 `dataset_version`；未创建 `categories` 表。
+- Git 状态：随 WP-02 统一提交。
+
+#### TASK-DATA-002
+
+- 状态：已完成。
+- 修改文件：`backend/app/db/models/`、`backend/alembic/versions/`、`backend/tests/`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/alembic upgrade head`：已执行，通过。
+  - `cd backend && .venv/bin/pytest`：已执行，12 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已实现 `chat_sessions`、`chat_messages`、`tool_call_logs`；会话、消息、请求和工具日志相关对外 ID 使用字符串；JSON 字段可在 SQLite 下持久化。
+- Git 状态：随 WP-02 统一提交。
+
+#### TASK-DATA-003
+
+- 状态：已完成。
+- 修改文件：`db/seeds/`、`backend/app/scripts/seed_demo_data.py`、`backend/tests/`、`docs/database.md`。
+- 验证命令：
+  - `cd backend && .venv/bin/python -m app.scripts.seed_demo_data`：已执行，通过。
+  - `cd backend && .venv/bin/pytest`：已执行，12 passed，2 warnings。
+  - `cd backend && .venv/bin/ruff check .`：已执行，通过。
+  - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
+- 验证结果：已创建 3 个虚构品牌、18 个合成商品、34 条材质、36 条标签、36 条卖点；seed 导入按 `dataset_version + external_product_id` 幂等更新。
+- Git 状态：随 WP-02 统一提交。

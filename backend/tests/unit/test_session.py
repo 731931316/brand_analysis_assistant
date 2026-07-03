@@ -13,4 +13,3 @@ def test_ensure_sqlite_parent_dir_creates_runtime(tmp_path: Path) -> None:
     ensure_sqlite_parent_dir(database_url)
 
     assert (tmp_path / "runtime").is_dir()
-

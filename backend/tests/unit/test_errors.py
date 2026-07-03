@@ -16,4 +16,3 @@ def test_error_payload_uses_unified_shape() -> None:
         "request_id": "req_test",
         "details": {"field": "brand_name"},
     }
-

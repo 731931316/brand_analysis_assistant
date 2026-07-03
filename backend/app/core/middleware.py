@@ -2,7 +2,7 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import Callable, Awaitable
+from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -51,4 +51,3 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
 
         response.headers["x-request-id"] = request_id
         return response
-

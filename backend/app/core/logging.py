@@ -13,4 +13,3 @@ def configure_logging(log_level: str) -> logging.Logger:
 
     logger.propagate = False
     return logger
-

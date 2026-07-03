@@ -13,4 +13,3 @@ def test_sqlite_absolute_path_is_preserved() -> None:
     absolute_path = Path("/tmp/fabric_assistant.db")
 
     assert resolve_database_url(f"sqlite:///{absolute_path}") == f"sqlite:///{absolute_path}"
-
