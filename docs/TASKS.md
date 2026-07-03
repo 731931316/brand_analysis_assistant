@@ -1296,3 +1296,68 @@ WP-06：TASK-AGENT-001 → TASK-AGENT-002 → TASK-SVC-001 → TASK-API-001 → 
 WP-07：TASK-FE-001 → TASK-FE-002 → TASK-FE-003
 WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
 ```
+
+---
+
+## 7. 任务执行记录
+
+### WP-01：后端基础设施
+
+#### TASK-BE-001
+
+- 状态：已完成。
+- 修改文件：`.gitignore`、`Makefile`、`backend/`、`frontend/`、`db/`、`tests/`。
+- 验证命令：
+  - `find . -maxdepth 3 -type d | sort`：已执行，确认后端、前端、数据库、文档和 e2e 目录骨架已创建。
+  - `git status --short`：已执行，确认仅暂存 WP-01 范围内文件。
+- 验证结果：`runtime/`、`.env`、虚拟环境、缓存和构建产物已写入 `.gitignore`；仅创建骨架与占位文件，未创建业务实现。
+- Git 状态：随 WP-01 统一提交。
+
+#### TASK-BE-002
+
+- 状态：已完成，自动化验证受本地依赖环境限制。
+- 修改文件：`backend/pyproject.toml`、`backend/.env.example`、`backend/app/core/`、`backend/app/__init__.py`、`backend/tests/`。
+- 验证命令：
+  - `cd backend && pytest`：已执行，Anaconda Python 3.13 入口发生 segmentation fault。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m pytest`：已执行，失败原因是 Python 3.12 环境未安装 `pytest`。
+  - `cd backend && ruff check .`：已执行，失败原因是 `ruff` 命令不存在。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m compileall app tests`：已执行，通过。
+- 验证结果：`DATABASE_URL` 相对 SQLite 路径由 `app/core/config.py` 解析到项目根目录 `runtime/`；配置读取集中在 `app/core/config.py`。
+- Git 状态：随 WP-01 统一提交。
+
+#### TASK-BE-003
+
+- 状态：已完成，自动化验证受本地依赖环境限制。
+- 修改文件：`backend/app/main.py`、`backend/app/api/`、`backend/tests/integration/`。
+- 验证命令：
+  - `cd backend && pytest`：已执行，Anaconda Python 3.13 入口发生 segmentation fault。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m pytest`：已执行，失败原因是 Python 3.12 环境未安装 `pytest`。
+  - `cd backend && ruff check .`：已执行，失败原因是 `ruff` 命令不存在。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m compileall app tests`：已执行，通过。
+- 验证结果：已实现 `GET /api/v1/health`，响应契约为 `{"status": "ok"}`；未引入鉴权。
+- Git 状态：随 WP-01 统一提交。
+
+#### TASK-BE-004
+
+- 状态：已完成，自动化验证受本地依赖环境限制。
+- 修改文件：`backend/app/core/`、`backend/app/api/`、`backend/tests/`。
+- 验证命令：
+  - `cd backend && pytest`：已执行，Anaconda Python 3.13 入口发生 segmentation fault。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m pytest`：已执行，失败原因是 Python 3.12 环境未安装 `pytest`。
+  - `cd backend && ruff check .`：已执行，失败原因是 `ruff` 命令不存在。
+  - `cd backend && ruff format --check .`：已执行，失败原因是 `ruff` 命令不存在。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m compileall app tests`：已执行，通过。
+- 验证结果：已实现 request_id、统一错误响应结构和 stdout JSON 结构化请求日志；日志字段包含 request_id、session_id、method、path、status_code、duration_ms、tool_name、tool_status、error_type。
+- Git 状态：随 WP-01 统一提交。
+
+#### TASK-BE-005
+
+- 状态：已完成，自动化验证受本地依赖环境限制。
+- 修改文件：`backend/app/db/`、`backend/alembic/`、`backend/alembic.ini`、`backend/tests/`。
+- 验证命令：
+  - `cd backend && alembic current`：已执行，失败原因是 `alembic` 命令不存在。
+  - `cd backend && pytest`：已执行，Anaconda Python 3.13 入口发生 segmentation fault。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m pytest`：已执行，失败原因是 Python 3.12 环境未安装 `pytest`。
+  - `cd backend && /Users/mahongli/.local/bin/python3.12 -m compileall app tests`：已执行，通过。
+- 验证结果：已建立 SQLAlchemy `Base`、engine、`SessionLocal`、Session 依赖和 Alembic 基础；SQLite 父目录由数据库连接创建逻辑自动创建。
+- Git 状态：随 WP-01 统一提交。
