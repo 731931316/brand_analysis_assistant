@@ -82,3 +82,28 @@ runtime/e2e/playwright-results
 tests/e2e/manual-verification.md
 docs/demo-script.md
 ```
+
+## Release Regression
+
+发布回归在干净工作区和已提交的被测实现上执行。标准顺序：
+
+```bash
+git status --short
+git diff --check
+
+cd backend
+.venv/bin/pytest
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+
+cd ../frontend
+npm run test
+npm run lint
+npm run build
+npm run test:e2e
+npm run test:e2e
+```
+
+`npm run test:e2e` 必须连续执行两次，且每次都通过 `tests/e2e/prepare-e2e-db.sh` 重建
+`runtime/e2e/fabric_assistant_e2e.db`。如 8000 或 5173 被旧服务占用，E2E 会因
+`reuseExistingServer: false` 主动失败；停止旧服务后重跑即可，该情况属于环境前置条件。
