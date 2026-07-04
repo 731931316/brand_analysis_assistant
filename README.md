@@ -214,10 +214,24 @@ APP_NAME=brand_analysis_assistant
 DATABASE_URL=sqlite:///runtime/fabric_assistant.db
 LLM_PROVIDER=fake
 LLM_MODEL=fake-model
+LLM_BASE_URL=https://api.deepseek.com
+LLM_TIMEOUT_SECONDS=30
 OPENAI_API_KEY=
+DEEPSEEK_API_KEY=
 LOG_LEVEL=INFO
 CORS_ORIGINS=http://localhost:5173
 ```
+
+如需模拟生产问答模式，可改为 DeepSeek：
+
+```env
+LLM_PROVIDER=deepseek
+LLM_MODEL=deepseek-chat
+LLM_BASE_URL=https://api.deepseek.com
+DEEPSEEK_API_KEY=你的 DeepSeek API Key
+```
+
+自动化测试仍默认使用 `LLM_PROVIDER=fake`，不依赖真实模型、外部网络或私有密钥。
 
 配置加载要求：
 
@@ -282,7 +296,7 @@ GET /api/v1/products/summary?brand_name=Brand%20A&category_code=knitwear&categor
     "category_codes": ["knitwear", "dress", "outerwear"],
     "season_codes": ["2025FW"]
   },
-  "product_count": 4,
+  "product_count": 16,
   "analysis_eligible": true,
   "insufficient_data_reason": null,
   "price_statistics": {
@@ -464,7 +478,19 @@ cd frontend
 npm run test
 npm run lint
 npm run build
+npm run test:e2e
 ```
+
+首次运行 Playwright E2E 前需要安装 Chromium 浏览器：
+
+```bash
+cd frontend
+npx playwright install chromium
+```
+
+`npm run test:e2e` 使用 Playwright + Chromium，自动准备隔离数据库
+`runtime/e2e/fabric_assistant_e2e.db`，导入 demo seed，并启动本地后端与前端。
+失败时 trace、截图和视频保留在 `runtime/e2e/playwright-results`。
 
 ### 最低测试范围
 
@@ -587,7 +613,7 @@ AI 协助：
 - 首期只覆盖少量品牌、品类和季节；
 - 面料建议为规则候选项，不替代实验室验证；
 - 不具备生产级权限、并发、审计和运维能力；
-- Docker、生产部署和 Playwright 浏览器自动化端到端测试作为后续加分项；当前 MVP 使用后端集成测试、前端流式测试和手动演示脚本覆盖核心闭环。
+- Docker 和生产部署作为后续加分项；当前 MVP 已使用后端集成测试、前端流式测试、Playwright E2E smoke 和手动演示脚本覆盖核心闭环。
 
 ---
 

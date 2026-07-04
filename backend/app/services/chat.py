@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.agents import BrandAnalysisAgent
 from app.api.errors import error_payload
+from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode
-from app.llm import FakeLLMAdapter, LLMAdapter
+from app.llm import LLMAdapter, build_llm_adapter
 from app.memory import SessionMemory
 from app.repositories.chat import ChatRepository
 from app.schemas.chat import ChatStreamEvent
@@ -24,7 +25,7 @@ class ChatService:
         self.session = session
         self.repository = ChatRepository(session)
         self.memory = SessionMemory(self.repository)
-        self.llm_adapter = llm_adapter or FakeLLMAdapter()
+        self.llm_adapter = llm_adapter or build_llm_adapter(get_settings())
 
     def create_session(self, *, title: str | None = None) -> str:
         session_id = self.memory.create_session(title=title or "新会话")
@@ -52,7 +53,7 @@ class ChatService:
                 llm_adapter=self.llm_adapter,
                 tool_registry=build_product_tool_registry(self.session),
             )
-            result = agent.run(user_message=user_message, memory=snapshot)
+            result = agent.run_tools(user_message=user_message, memory=snapshot)
 
             for tool_result in result.tool_results:
                 yield ChatStreamEvent(
@@ -83,19 +84,23 @@ class ChatService:
                 latest_scope["latest_tool_call_id"] = latest_tool_call_id
                 self.memory.save_scope(session_id=session_id, latest_scope_json=latest_scope)
 
-            for chunk in self._chunk_answer(result.answer_text):
+            answer_chunks: list[str] = []
+            for chunk in agent.stream_answer(plan=result.plan, tool_results=result.tool_results):
+                answer_chunks.append(chunk)
                 yield ChatStreamEvent(event="delta", data={"text": chunk})
+
+            answer_text = "".join(answer_chunks).strip()
 
             self.memory.append_message(
                 session_id=session_id,
                 role="assistant",
-                content=result.answer_text,
+                content=answer_text,
             )
             yield ChatStreamEvent(
                 event="final",
                 data={
                     "action": result.plan.action,
-                    "message": result.answer_text,
+                    "message": answer_text,
                     "tool_count": len(result.tool_results),
                 },
             )
@@ -156,10 +161,6 @@ class ChatService:
         if "products" in data:
             summary["returned_products"] = len(data["products"])
         return summary
-
-    @staticmethod
-    def _chunk_answer(answer_text: str) -> list[str]:
-        return [line + "\n" for line in answer_text.splitlines()]
 
 
 def encode_sse_event(event: ChatStreamEvent) -> str:

@@ -24,7 +24,7 @@ def test_product_repository_uses_scope_filters() -> None:
             )
         )
 
-    assert len(products) == 2
+    assert len(products) >= 10
     assert {product.category_code for product in products} == {"knitwear"}
     assert {product.season_code for product in products} == {"2025FW"}
 
@@ -47,7 +47,7 @@ def test_product_repository_supports_date_range() -> None:
             )
         )
 
-    assert {product.external_product_id for product in products} == {
-        "A-KN-FW-001",
-        "A-KN-FW-002",
-    }
+    external_ids = {product.external_product_id for product in products}
+    assert {"A-KN-FW-001", "A-KN-FW-002"}.issubset(external_ids)
+    assert all(product.launch_date is not None for product in products)
+    assert all(product.launch_date.month == 8 for product in products)

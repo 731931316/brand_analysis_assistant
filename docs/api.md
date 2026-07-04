@@ -67,7 +67,7 @@ GET /api/v1/products/summary?brand_name=Brand%20A&category_code=knitwear&categor
 - 品牌、品类和季节由 `backend/app/domain/catalog_taxonomy.yaml` 标准化；
 - Repository 使用 SQLAlchemy 参数化查询和 IN 条件。
 
-成功响应：
+成功响应字段结构示例：
 
 ```json
 {
@@ -78,14 +78,14 @@ GET /api/v1/products/summary?brand_name=Brand%20A&category_code=knitwear&categor
     "start_date": null,
     "end_date": null
   },
-  "product_count": 4,
+  "product_count": 16,
   "analysis_eligible": true,
   "insufficient_data_reason": null,
   "price_statistics": {
-    "min": 699,
-    "median": 949,
-    "max": 1299,
-    "average": 974
+    "min": 599,
+    "median": 914,
+    "max": 1699,
+    "average": 991.5
   },
   "top_materials": [],
   "top_colors": [],

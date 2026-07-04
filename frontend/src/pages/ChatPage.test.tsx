@@ -21,7 +21,7 @@ describe("ChatPage", () => {
               'event: meta\ndata: {"session_id":"session_test","request_id":"req_1"}',
               'event: tool_call\ndata: {"tool_call_id":"tool_1","tool_name":"query_brand_product_summary"}',
               'event: tool_result\ndata: {"tool_call_id":"tool_1","tool_name":"query_brand_product_summary","status":"success"}',
-              'event: delta\ndata: {"text":"## 商品结构\\n"}',
+              'event: delta\ndata: {"text":"## 商品结构\\n- **商品数**：10 款\\n1. 通勤方向"}',
               'event: final\ndata: {"message":"done","tool_count":1}',
               "event: done\ndata: {}",
             ].join("\n\n"),
@@ -32,9 +32,12 @@ describe("ChatPage", () => {
     render(<ChatPage />);
     await userEvent.click(screen.getByRole("button", { name: "发送" }));
 
-    expect(await screen.findByText("query_brand_product_summary")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("success")).toBeInTheDocument());
-    expect(await screen.findByText(/## 商品结构/)).toBeInTheDocument();
+    expect(await screen.findByText("已查询商品数据")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("完成")).toBeInTheDocument());
+    expect(await screen.findByRole("heading", { name: "商品结构" })).toBeInTheDocument();
+    expect(await screen.findByText("商品数")).toBeInTheDocument();
+    expect(await screen.findByText("通勤方向")).toBeInTheDocument();
+    expect(screen.queryByText("session_test")).not.toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });

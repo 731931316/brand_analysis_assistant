@@ -32,6 +32,7 @@ cd frontend
 npm run test
 npm run lint
 npm run build
+npm run test:e2e
 ```
 
 当前覆盖重点：
@@ -46,11 +47,38 @@ npm run build
 
 ## E2E
 
-MVP 当前采用轻量手动 e2e 记录，见：
+浏览器端到端 smoke test 使用 Playwright + Chromium，测试文件位于：
+
+```text
+tests/e2e/brand-analysis-smoke.spec.ts
+```
+
+执行：
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run test:e2e` 会先执行 `tests/e2e/prepare-e2e-db.sh`：
+
+1. 删除 `runtime/e2e/fabric_assistant_e2e.db`；
+2. 使用 `DATABASE_URL=sqlite:///runtime/e2e/fabric_assistant_e2e.db` 执行 Alembic migration；
+3. 导入 demo seed；
+4. 由 Playwright 自动启动本地后端 `http://127.0.0.1:8000`；
+5. 由 Playwright 自动启动本地前端 `http://127.0.0.1:5173`；
+6. 使用 Fake LLM 完成 API smoke、首轮分析和同会话追问。
+
+失败时保留 trace、截图和视频到：
+
+```text
+runtime/e2e/playwright-results
+```
+
+手动 e2e 记录仍保留在：
 
 ```text
 tests/e2e/manual-verification.md
 docs/demo-script.md
 ```
-
-Playwright 是否作为 MVP 必须项仍待确认；当前不引入浏览器自动化依赖。

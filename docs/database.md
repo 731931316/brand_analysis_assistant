@@ -143,7 +143,7 @@ db/seeds/
 当前包含：
 
 - `brands.csv`：3 个虚构品牌；
-- `products.csv`：18 个合成商品；
+- `products.csv`：30 个合成商品；
 - `product_materials.csv`：34 条材质记录；
 - `product_tags.csv`：36 条标签记录；
 - `product_selling_points.csv`：36 条卖点记录。

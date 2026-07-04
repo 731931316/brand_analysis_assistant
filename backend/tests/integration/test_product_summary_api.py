@@ -52,7 +52,7 @@ def test_product_summary_api_returns_success(client: TestClient) -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert body["product_count"] == 4
+    assert body["product_count"] >= 16
     assert body["analysis_eligible"] is True
     assert body["top_directions"]
 

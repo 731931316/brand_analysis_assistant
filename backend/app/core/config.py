@@ -32,7 +32,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///runtime/fabric_assistant.db"
     llm_provider: str = "fake"
     llm_model: str = "fake-model"
+    llm_base_url: str = "https://api.deepseek.com"
+    llm_timeout_seconds: int = 30
     openai_api_key: str = ""
+    deepseek_api_key: str = ""
     log_level: str = "INFO"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
 

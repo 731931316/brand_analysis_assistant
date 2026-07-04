@@ -18,7 +18,7 @@ MVP 不创建 categories 数据表。品牌、品类和季节标准化使用 `ba
 
 ## ADR-005：Fake LLM 仅用于测试；真实模型仅用于人工演示
 
-自动化测试默认使用 Fake LLM，不依赖真实 API Key、网络或模型供应商。OpenAI Compatible Adapter 可作为接口骨架和人工演示能力，是否接入真实接口由用户另行确认。
+自动化测试默认使用 Fake LLM，不依赖真实 API Key、网络或模型供应商。DeepSeek / OpenAI Compatible Adapter 可用于本地人工演示，必须通过 `.env` 配置 API Key，不进入自动化测试依赖。
 
 ## ADR-006：Tool 只能调用 Service，不调用本系统 HTTP API
 

@@ -11,7 +11,7 @@ MVP 以本地运行和演示为目标，不承诺生产部署。
 - Alembic 迁移；
 - React + Vite 前端；
 - Fake LLM 测试模式；
-- OpenAI Compatible Adapter 接口骨架。
+- DeepSeek / OpenAI Compatible Adapter 本地演示模式。
 
 未实现：
 
@@ -56,6 +56,6 @@ http://localhost:5173
 - 后端 ASGI 进程管理；
 - 鉴权和访问控制；
 - 日志采集和错误监控；
-- 真实 LLM Adapter 配置与密钥管理。
+- 真实 LLM 生产级密钥管理、限流和成本监控。
 
 这些内容不阻塞当前 MVP。

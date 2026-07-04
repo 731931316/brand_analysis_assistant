@@ -1,10 +1,12 @@
 import time
+from collections.abc import Iterable
 from uuid import uuid4
 
 from app.core.errors import AppError
 from app.llm import LLMAdapter
 from app.schemas.agent import AgentPlan, AgentRunResult, AgentToolResult
 from app.schemas.memory import MemoryMessage, MemorySnapshot
+from app.schemas.tool import ToolResult
 from app.tools.registry import ToolRegistry
 
 
@@ -14,6 +16,13 @@ class BrandAnalysisAgent:
         self.tool_registry = tool_registry
 
     def run(self, *, user_message: str, memory: MemorySnapshot) -> AgentRunResult:
+        result = self.run_tools(user_message=user_message, memory=memory)
+        answer_text = "".join(
+            self.stream_answer(plan=result.plan, tool_results=result.tool_results)
+        ).strip()
+        return result.model_copy(update={"answer_text": answer_text})
+
+    def run_tools(self, *, user_message: str, memory: MemorySnapshot) -> AgentRunResult:
         messages = [
             *memory.recent_messages,
             MemoryMessage(role="user", content=user_message),
@@ -34,7 +43,7 @@ class BrandAnalysisAgent:
         return AgentRunResult(
             plan=plan,
             tool_results=tool_results,
-            answer_text=self._build_answer(plan, tool_results),
+            answer_text="",
         )
 
     def _run_tool_call(self, tool_call, plan: AgentPlan) -> AgentToolResult:
@@ -70,6 +79,36 @@ class BrandAnalysisAgent:
         if plan.action == "candidate_product_search":
             return self._candidate_answer(tool_results)
         return self._summary_answer(tool_results)
+
+    def stream_answer(
+        self,
+        *,
+        plan: AgentPlan,
+        tool_results: list[AgentToolResult],
+    ) -> Iterable[str]:
+        if plan.action == "clarify":
+            yield plan.clarification_question or "请补充品牌、品类和时间范围。"
+            return
+        if any(result.status == "error" for result in tool_results):
+            yield self._insufficient_answer("Tool 执行失败，无法形成稳定结论。")
+            return
+        if not self.llm_adapter.generates_answers:
+            yield from self._chunk_answer(self._build_answer(plan, tool_results))
+            return
+
+        llm_tool_results = [
+            ToolResult(
+                tool_name=result.tool_name,
+                status=result.status,
+                data=result.data or {},
+            )
+            for result in tool_results
+        ]
+        yield from self.llm_adapter.stream_response(plan=plan, tool_results=llm_tool_results)
+
+    @staticmethod
+    def _chunk_answer(answer_text: str) -> list[str]:
+        return [line + "\n" for line in answer_text.splitlines()]
 
     def _summary_answer(self, tool_results: list[AgentToolResult]) -> str:
         data = tool_results[0].data if tool_results else {}

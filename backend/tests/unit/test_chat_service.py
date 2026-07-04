@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db.base import Base
 from app.db.models import ChatMessage, ToolCallLog
+from app.llm import FakeLLMAdapter
 from app.schemas.chat import ChatStreamEvent
 from app.scripts.seed_demo_data import seed_demo_data
 from app.services.chat import ChatService, encode_sse_event
@@ -14,7 +15,7 @@ def test_chat_service_streams_events_and_persists_messages_and_tool_log() -> Non
 
     with Session(engine) as session:
         seed_demo_data(session)
-        service = ChatService(session=session)
+        service = ChatService(session=session, llm_adapter=FakeLLMAdapter())
         session_id = service.create_session(title="测试")
 
         events = list(

@@ -751,7 +751,7 @@ ruff check .
 ```
 
 **风险和假设**  
-真实 OpenAI Compatible Adapter 仅接口骨架，真实演示待确认。
+DeepSeek / OpenAI Compatible Adapter 可用于本地人工演示，自动化测试仍默认使用 Fake LLM。
 
 ---
 
@@ -1397,7 +1397,7 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/pytest`：已执行，12 passed，2 warnings。
   - `cd backend && .venv/bin/ruff check .`：已执行，通过。
   - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
-- 验证结果：已创建 3 个虚构品牌、18 个合成商品、34 条材质、36 条标签、36 条卖点；seed 导入按 `dataset_version + external_product_id` 幂等更新。
+- 验证结果：已创建 3 个虚构品牌、30 个合成商品、58 条材质、60 条标签、60 条卖点；seed 导入按 `dataset_version + external_product_id` 幂等更新。
 - Git 状态：随 WP-02 统一提交。
 
 ### WP-03：查询与聚合闭环
@@ -1530,7 +1530,7 @@ WP-08：TASK-DOC-001 → TASK-DOC-002 → TASK-E2E-001
   - `cd backend && .venv/bin/pytest`：已执行，43 passed，2 warnings。
   - `cd backend && .venv/bin/ruff check .`：已执行，通过。
   - `cd backend && .venv/bin/ruff format --check .`：已执行，通过。
-- 验证结果：已实现 LLM Adapter 抽象、FakeLLMAdapter 固定行为、OpenAI Compatible Adapter 接口骨架；Fake LLM 不需要 API Key，输出可复现的 AgentPlan 和流式 token。
+- 验证结果：已实现 LLM Adapter 抽象、FakeLLMAdapter 固定行为、DeepSeek / OpenAI Compatible Adapter 本地演示模式；Fake LLM 不需要 API Key，输出可复现的 AgentPlan 和流式 token。
 - Git 状态：随 WP-05 统一提交。
 
 #### TASK-MEM-001

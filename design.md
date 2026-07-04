@@ -521,14 +521,14 @@ query_brand_product_summary
     "category_codes": ["knitwear", "dress", "outerwear"],
     "season_codes": ["2025FW"]
   },
-  "product_count": 4,
+  "product_count": 16,
   "analysis_eligible": true,
   "insufficient_data_reason": null,
   "price_statistics": {
-    "min": 699,
-    "median": 949,
-    "max": 1299,
-    "average": 974
+    "min": 599,
+    "median": 914,
+    "max": 1699,
+    "average": 991.5
   },
   "top_materials": [{"name": "羊毛", "product_count": 2}],
   "top_colors": [{"name": "灰色", "product_count": 1}],

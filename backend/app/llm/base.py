@@ -7,6 +7,8 @@ from app.schemas.tool import ToolDefinition, ToolResult
 
 
 class LLMAdapter(ABC):
+    generates_answers: bool = False
+
     @abstractmethod
     def plan(
         self,

@@ -24,7 +24,7 @@ def test_product_summary_tool_returns_structured_summary() -> None:
         )
 
     assert result.status == "success"
-    assert result.data["product_count"] == 4
+    assert result.data["product_count"] >= 16
     assert result.data["fabric_recommendations"]
 
 

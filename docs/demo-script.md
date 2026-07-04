@@ -30,7 +30,7 @@ http://localhost:5173
 GET /api/v1/products/summary?brand_name=Brand%20A&category_code=knitwear&category_code=dress&category_code=outerwear&season_code=2025FW
 ```
 
-预期：基于当前 demo seed 返回 `product_count=4`，并包含 `analysis_eligible`、`top_directions`、`fabric_recommendations` 等字段。数组内容以实际 seed 和规则匹配结果为准。
+预期：基于当前 demo seed 返回 `product_count>=16`，并包含 `analysis_eligible`、`top_directions`、`fabric_recommendations` 等字段。数组内容以实际 seed 和规则匹配结果为准。
 
 ## 演示路径
 
@@ -75,5 +75,5 @@ SESSION_NOT_FOUND
 ## 当前限制
 
 - 自动化浏览器 e2e 尚未引入；
-- 真实 OpenAI Compatible Adapter 尚未启用；
+- DeepSeek / OpenAI Compatible Adapter 已支持本地演示模式，需自行配置 API Key；
 - 数据是虚构品牌和合成商品。

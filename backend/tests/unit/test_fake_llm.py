@@ -1,7 +1,5 @@
-import pytest
-
-from app.core.errors import AppError, ErrorCode
-from app.llm import FakeLLMAdapter, OpenAICompatibleAdapter
+from app.core.config import Settings
+from app.llm import FakeLLMAdapter, OpenAICompatibleAdapter, build_llm_adapter
 from app.schemas.memory import MemoryMessage, MemorySnapshot
 from app.schemas.tool import ToolResult
 
@@ -74,10 +72,202 @@ def test_fake_llm_stream_is_deterministic() -> None:
     assert tokens == ["action=brand_analysis", "; tools=1", "; fake_response_complete"]
 
 
-def test_openai_compatible_adapter_is_interface_skeleton() -> None:
-    adapter = OpenAICompatibleAdapter()
+def test_deepseek_adapter_parses_plan_response() -> None:
+    settings = Settings(
+        llm_provider="deepseek",
+        llm_model="deepseek-chat",
+        deepseek_api_key="test_key",
+    )
+    adapter = OpenAICompatibleAdapter(settings=settings)
+    adapter._post_chat_completion = lambda payload: {  # type: ignore[method-assign]
+        "choices": [
+            {
+                "message": {
+                    "content": (
+                        '{"action":"brand_analysis",'
+                        '"scope":{"brand_name":"Brand A","category_codes":["knitwear"],'
+                        '"season_codes":["2025FW"],"start_date":null,"end_date":null},'
+                        '"tool_calls":[{"tool_name":"query_brand_product_summary","payload":{}}],'
+                        '"candidate_intent_code":null,"reason":"测试","clarification_question":null}'
+                    )
+                }
+            }
+        ]
+    }
 
-    with pytest.raises(AppError) as error:
-        adapter.plan(messages=[], tools=[])
+    plan = adapter.plan(
+        messages=[MemoryMessage(role="user", content="分析 Brand A 2025FW 针织卖什么")],
+        tools=[],
+    )
 
-    assert error.value.code == ErrorCode.LLM_UNAVAILABLE
+    assert plan.action == "brand_analysis"
+    assert plan.tool_calls[0].payload["brand_name"] == "Brand A"
+    assert plan.tool_calls[0].payload["category_codes"] == ["knitwear"]
+
+
+def test_deepseek_adapter_extracts_json_from_markdown_response() -> None:
+    settings = Settings(
+        llm_provider="deepseek",
+        llm_model="deepseek-chat",
+        deepseek_api_key="test_key",
+    )
+    adapter = OpenAICompatibleAdapter(settings=settings)
+    adapter._post_chat_completion = lambda payload: {  # type: ignore[method-assign]
+        "choices": [
+            {
+                "message": {
+                    "content": (
+                        "好的，查询计划如下：\n"
+                        "```json\n"
+                        '{"action":"brand_analysis",'
+                        '"scope":{"brand_name":"Brand A","category_codes":["knitwear"],'
+                        '"season_codes":["2025FW"],"start_date":null,"end_date":null},'
+                        '"tool_calls":[{"tool_name":"query_brand_product_summary","payload":{}}],'
+                        '"candidate_intent_code":null,"reason":"测试","clarification_question":null}'
+                        "\n```"
+                    )
+                }
+            }
+        ]
+    }
+
+    plan = adapter.plan(
+        messages=[MemoryMessage(role="user", content="分析 Brand A 2025FW 针织卖什么")],
+        tools=[],
+    )
+
+    assert plan.action == "brand_analysis"
+    assert plan.scope.brand_name == "Brand A"
+
+
+def test_deepseek_adapter_accepts_tool_call_name_list() -> None:
+    settings = Settings(
+        llm_provider="deepseek",
+        llm_model="deepseek-chat",
+        deepseek_api_key="test_key",
+    )
+    adapter = OpenAICompatibleAdapter(settings=settings)
+    adapter._post_chat_completion = lambda payload: {  # type: ignore[method-assign]
+        "choices": [
+            {
+                "message": {
+                    "content": (
+                        '{"action":"brand_analysis",'
+                        '"scope":{"brand_name":"Brand A","category_codes":["knitwear"],'
+                        '"season_codes":["2025FW"],"start_date":null,"end_date":null},'
+                        '"tool_calls":["query_brand_product_summary"],'
+                        '"candidate_intent_code":null,"reason":"测试","clarification_question":null}'
+                    )
+                }
+            }
+        ]
+    }
+
+    plan = adapter.plan(
+        messages=[MemoryMessage(role="user", content="分析 Brand A 2025FW 针织卖什么")],
+        tools=[],
+    )
+
+    assert plan.tool_calls[0].tool_name == "query_brand_product_summary"
+    assert plan.tool_calls[0].payload["brand_name"] == "Brand A"
+
+
+def test_deepseek_adapter_accepts_openai_style_tool_call() -> None:
+    settings = Settings(
+        llm_provider="deepseek",
+        llm_model="deepseek-chat",
+        deepseek_api_key="test_key",
+    )
+    adapter = OpenAICompatibleAdapter(settings=settings)
+    adapter._post_chat_completion = lambda payload: {  # type: ignore[method-assign]
+        "choices": [
+            {
+                "message": {
+                    "content": (
+                        '{"action":"brand_analysis",'
+                        '"scope":{"brand_name":"Brand B","category_codes":["outerwear"],'
+                        '"season_codes":["2025SS"],"start_date":null,"end_date":null},'
+                        '"tool_calls":[{"name":"query_brand_product_summary",'
+                        '"arguments":{"brand_name":"Brand B",'
+                        '"category_codes":["outerwear"],"season_codes":["2025SS"],'
+                        '"start_date":null,"end_date":null}}],'
+                        '"candidate_intent_code":null,"reason":"测试","clarification_question":null}'
+                    )
+                }
+            }
+        ]
+    }
+
+    plan = adapter.plan(
+        messages=[MemoryMessage(role="user", content="分析 Brand B 2025SS 外套")],
+        tools=[],
+    )
+
+    assert plan.tool_calls[0].tool_name == "query_brand_product_summary"
+    assert plan.tool_calls[0].payload["brand_name"] == "Brand B"
+    assert plan.tool_calls[0].payload["category_codes"] == ["outerwear"]
+    assert plan.tool_calls[0].payload["season_codes"] == ["2025SS"]
+
+
+def test_deepseek_adapter_generates_answer_response() -> None:
+    settings = Settings(
+        llm_provider="deepseek",
+        llm_model="deepseek-chat",
+        deepseek_api_key="test_key",
+    )
+    adapter = OpenAICompatibleAdapter(settings=settings)
+    adapter._post_chat_completion_stream = lambda payload: iter(  # type: ignore[method-assign]
+        ["## 商品结构\n", "基于工具结果回答。\n"]
+    )
+    plan = FakeLLMAdapter().plan(
+        messages=[MemoryMessage(role="user", content="分析 Brand A 2025FW 针织卖什么")],
+        tools=[],
+    )
+
+    chunks = list(
+        adapter.stream_response(
+            plan=plan,
+            tool_results=[ToolResult(tool_name="query_brand_product_summary", data={})],
+        )
+    )
+
+    assert "".join(chunks) == "## 商品结构\n基于工具结果回答。\n"
+
+
+def test_deepseek_adapter_uses_native_stream_payload() -> None:
+    settings = Settings(
+        llm_provider="deepseek",
+        llm_model="deepseek-chat",
+        deepseek_api_key="test_key",
+    )
+    adapter = OpenAICompatibleAdapter(settings=settings)
+    captured_payloads: list[dict] = []
+
+    def fake_stream(payload: dict):
+        captured_payloads.append(payload)
+        yield "分"
+        yield "析"
+
+    adapter._post_chat_completion_stream = fake_stream  # type: ignore[method-assign]
+    plan = FakeLLMAdapter().plan(
+        messages=[MemoryMessage(role="user", content="分析 Brand A 2025FW 针织卖什么")],
+        tools=[],
+    )
+
+    chunks = list(
+        adapter.stream_response(
+            plan=plan,
+            tool_results=[ToolResult(tool_name="query_brand_product_summary", data={})],
+        )
+    )
+
+    assert chunks == ["分", "析"]
+    assert captured_payloads[0]["stream"] is True
+
+
+def test_build_llm_adapter_uses_deepseek_provider() -> None:
+    settings = Settings(llm_provider="deepseek", deepseek_api_key="test_key")
+
+    adapter = build_llm_adapter(settings)
+
+    assert isinstance(adapter, OpenAICompatibleAdapter)

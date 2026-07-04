@@ -36,8 +36,6 @@ textarea {
 }
 
 .session-meta {
-  display: grid;
-  gap: 6px;
   margin-bottom: 24px;
 }
 
@@ -50,14 +48,20 @@ textarea {
 }
 
 .session-meta strong {
+  display: block;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f2f4f7;
+  color: #1c2430;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .tool-list {
   display: grid;
-  gap: 8px;
-  margin: 0;
+  gap: 6px;
+  margin: 8px 0 10px;
   padding: 0;
   list-style: none;
 }
@@ -68,7 +72,7 @@ textarea {
   gap: 12px;
   border: 1px solid #d8dee7;
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   background: #f8fafc;
   font-size: 13px;
 }
@@ -127,6 +131,45 @@ textarea {
   margin: 6px 0 0;
   white-space: pre-wrap;
   line-height: 1.6;
+}
+
+.markdown-content {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.markdown-content h2 {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.markdown-content h2:first-child {
+  margin-top: 0;
+}
+
+.markdown-content p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 24px;
+  line-height: 1.6;
+}
+
+.markdown-content li {
+  padding-left: 4px;
+}
+
+.markdown-content strong {
+  font-weight: 700;
 }
 
 .error-banner {

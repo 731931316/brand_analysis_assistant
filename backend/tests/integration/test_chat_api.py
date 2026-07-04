@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import get_db_session
 from app.main import create_app
@@ -14,7 +15,10 @@ from app.scripts.seed_demo_data import seed_demo_data
 
 
 @pytest.fixture
-def client() -> Generator[TestClient, None, None]:
+def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
+    monkeypatch.setenv("LLM_PROVIDER", "fake")
+    get_settings.cache_clear()
+
     engine = create_engine(
         "sqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -37,6 +41,8 @@ def client() -> Generator[TestClient, None, None]:
 
     with TestClient(app) as test_client:
         yield test_client
+
+    get_settings.cache_clear()
 
 
 def parse_sse_events(body: str) -> list[tuple[str, dict]]:

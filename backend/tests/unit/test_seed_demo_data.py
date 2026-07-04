@@ -17,10 +17,10 @@ def test_seed_demo_data_is_idempotent() -> None:
         session.commit()
 
         assert len(session.scalars(select(Brand)).all()) == 3
-        assert len(session.scalars(select(Product)).all()) == 18
-        assert len(session.scalars(select(ProductMaterial)).all()) == 34
-        assert len(session.scalars(select(ProductTag)).all()) == 36
-        assert len(session.scalars(select(ProductSellingPoint)).all()) == 36
+        assert len(session.scalars(select(Product)).all()) == 30
+        assert len(session.scalars(select(ProductMaterial)).all()) == 58
+        assert len(session.scalars(select(ProductTag)).all()) == 60
+        assert len(session.scalars(select(ProductSellingPoint)).all()) == 60
 
 
 def test_seed_products_include_data_version_and_capture_time() -> None:
